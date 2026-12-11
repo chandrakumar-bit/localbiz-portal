@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop profile – Namma Angadi</title>
+<meta name="claude:search" content="Business profile page of a local shop portal: shop details, products with prices, current offers, verification checklist, location map and an enquiry form.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="page"><main class="wrap band"><p>Loading shop…</p></main></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/layout.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+  const {esc, badge, tile, rupees} = LBP;
+  const id = location.hash.slice(1) || "b1";
+  const b = LBP.get(id);
+  const page = document.getElementById("page");
+  if (!b) {
+    page.innerHTML = `<main class="wrap band"><h1>Shop not found</h1><p><a href="explore.html">Back to all shops</a></p></main>`;
+  } else {
+    LBP.track("view", b.id);
+    const c = b.checks || {};
+    const checks = [["licence", "Licence / registration checked (" + (b.licence || "—") + ")"], ["location", "Shop location confirmed"], ["visit", "Shop visited and sample products checked"], ["prices", "Prices compared with nearby shops"]];
+    page.innerHTML = `
+      <section class="profile-head"><div class="wrap">
+        <div class="row" style="flex-wrap:wrap">${tile(b)}<div style="flex:1"><h1 style="margin:0">${esc(b.name)}</h1>
+          <div class="muted">${esc(b.category)} · ${esc(b.locality)} · serving since ${esc(b.since)}</div></div>${badge(b.status)}</div>
+      </div></section>
+      <main class="wrap band two">
+        <div>
+          <h2>About</h2><p>${esc(b.about)}</p>
+          <h2 style="margin-top:28px">Products &amp; prices</h2>
+          <div class="products">${b.products.map((p, i) => `<button class="product" data-i="${i}"><div>${esc(p.name)}</div><div class="price">${rupees(p.price)}</div></button>`).join("")}</div>
+          ${b.offers.length ? `<h2 style="margin-top:28px">Current offers</h2>${b.offers.map(o => `<div class="offer" style="margin-bottom:8px">${esc(o.title)} <span class="small muted">· until ${esc(o.until)}</span></div>`).join("")}` : ""}
+          <h2 style="margin-top:28px">Verification</h2>
+          <ul class="checklist">${checks.map(([k, t]) => `<li><span class="${c[k] ? "yes" : "no"}">${c[k] ? "✓" : "○"}</span>${esc(t)}</li>`).join("")}</ul>
+          ${b.verifiedOn ? `<p class="note">Verified on ${esc(b.verifiedOn)}. Details are reviewed periodically and when complaints are received.</p>` : ""}
+        </div>
+        <aside>
+          <div class="card">
+            <h3>Visit or contact</h3>
+            <div>${esc(b.address)}</div>
+            <div><b>Phone:</b> ${esc(b.phone)}</div>
+            <div><b>Hours:</b> ${esc(b.hours)}</div>
+            <div class="map sm" id="map" style="margin-top:8px"></div>
+          </div>
+          <form class="card" id="enq" style="margin-top:16px">
+            <h3>Send an enquiry</h3>
+            <div class="field"><label for="en">Your name</label><input id="en" required></div>
+            <div class="field"><label for="em">Message</label><textarea id="em" required placeholder="Is this available today?"></textarea></div>
+            <button class="btn" type="submit">Send enquiry</button>
+            <p class="note">Prototype: the enquiry is recorded for the vendor's analytics, not sent.</p>
+          </form>
+        </aside>
+      </main>`;
+    document.querySelector(".products").addEventListener("click", e => {
+      const btn = e.target.closest(".product"); if (!btn) return;
+      LBP.track("click", b.id, {product: b.products[btn.dataset.i].name});
+      LBP.toast("Product interest recorded");
+    });
+    document.getElementById("enq").addEventListener("submit", e => {
+      e.preventDefault(); LBP.track("enquiry", b.id); e.target.reset(); LBP.toast("Enquiry recorded (demo)");
+    });
+    LBP.map(document.getElementById("map"), [b], {center: [b.lat, b.lng], zoom: 16});
+    document.title = b.name + " – Namma Angadi";
+  }
+  addEventListener("hashchange", () => location.reload());
+}
+</script>
+</body>
+</html>

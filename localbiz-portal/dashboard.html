@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vendor dashboard – Namma Angadi</title>
+<meta name="claude:search" content="Market analytics dashboard for a local shop: profile views, product clicks and enquiries over the last 14 days, daily views chart, most-clicked products and peak customer hours, shown as simple bar charts.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="wrap band">
+  <div class="row" style="flex-wrap:wrap;justify-content:space-between">
+    <h1 style="margin:0">Vendor dashboard</h1>
+    <div style="width:min(100%,320px)"><label for="biz">Business</label><select id="biz"></select></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2" style="gap:20px">
+    <div class="card"><h3>Profile views, last 14 days</h3><div class="cols" id="days" style="margin-bottom:28px"></div></div>
+    <div class="card"><h3>Most-clicked products</h3><div class="hbars" id="prods"></div></div>
+  </div>
+  <div class="card" style="margin-top:20px"><h3>When customers look (peak hours)</h3><div class="hbars" id="hours"></div></div>
+  <p class="note">Sample activity is generated for demo shops; your own clicks and enquiries on profile pages are added on top.</p>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/layout.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id), {esc} = LBP;
+  const list = LBP.all();
+  $("biz").innerHTML = list.map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join("");
+  try { const last = localStorage.getItem("lbp_dash"); if (last && list.some(b => b.id === last)) $("biz").value = last; } catch {}
+
+  const hbars = rows => { const max = Math.max(1, ...rows.map(r => r[1])); return rows.map(([l, v]) => `<div class="hbar"><span>${esc(l)}</span><i style="width:${v / max * 100}%"></i><b>${v}</b></div>`).join("") || '<p class="muted">No data yet.</p>'; };
+
+  function render() {
+    const id = $("biz").value; try { localStorage.setItem("lbp_dash", id); } catch {}
+    const ev = LBP.events(id), since = Date.now() - 14 * 864e5, recent = ev.filter(e => e.t >= since);
+    const n = t => recent.filter(e => e.type === t).length;
+    const views = n("view"), clicks = n("click"), enq = n("enquiry");
+    $("kpis").innerHTML = [["Profile views", views], ["Product clicks", clicks], ["Enquiries", enq], ["Enquiry rate", views ? (enq / views * 100).toFixed(1) + "%" : "–"]]
+      .map(([l, v]) => `<div class="kpi"><span class="muted small">${l} · 14 days</span><b>${v}</b></div>`).join("");
+
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const days = [...Array(14)].map((_, i) => { const d = new Date(today); d.setDate(d.getDate() - 13 + i); return d; });
+    const counts = days.map(d => recent.filter(e => e.type === "view" && e.t >= +d && e.t < +d + 864e5).length);
+    const max = Math.max(1, ...counts);
+    $("days").innerHTML = counts.map((c, i) => `<div style="height:${c / max * 100}%" title="${c} views"><em>${c}</em>${i % 2 === 0 ? `<span>${days[i].getDate()}/${days[i].getMonth() + 1}</span>` : ""}</div>`).join("");
+
+    const pc = {}; recent.filter(e => e.type === "click").forEach(e => pc[e.product] = (pc[e.product] || 0) + 1);
+    $("prods").innerHTML = hbars(Object.entries(pc).sort((a, b) => b[1] - a[1]).slice(0, 6));
+
+    const slots = [["Morning 6–11", 6, 11], ["Midday 11–15", 11, 15], ["Evening 15–19", 15, 19], ["Night 19–23", 19, 23]];
+    $("hours").innerHTML = hbars(slots.map(([l, a, z]) => [l, recent.filter(e => { const h = new Date(e.t).getHours(); return h >= a && h < z; }).length]));
+  }
+  $("biz").addEventListener("change", render);
+  render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About the project – Namma Angadi</title>
+<meta name="claude:search" content="About page of a student community-based project: the problem faced by small local vendors, project objectives, the UN Sustainable Development Goals it supports, the methodology, technologies and the four-person team.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<section class="profile-head"><div class="wrap">
+  <h1>Local Business Promotion and Market Analytics Portal</h1>
+  <p class="muted" style="max-width:46em">An SDC community-based project, 2026–27, Department of Computer Science &amp; Engineering, Bangalore Institute of Technology, Bengaluru. A free, common platform where neighbourhood vendors in Bengaluru can promote their business and customers can find verified local shops.</p>
+</div></section>
+
+<main>
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>The problem</h2>
+    <p>Grocery shops, tailors, street food vendors, home bakers and artisans keep our neighbourhoods running, yet most still depend on word of mouth, pamphlets and handwritten boards. Customers increasingly search online first, so a good shop without an online presence simply isn't found.</p>
+    <p><b>Problem statement:</b> to develop a user-friendly web portal that provides verified business listings, product information, location-based discovery and simple market analytics to support local businesses and improve the customer experience.</p>
+  </div>
+  <div class="card">
+    <h3>Community studied</h3>
+    <p class="muted" style="margin:0">Vendors and customers in VV Puram, Chickpete, Gandhi Bazaar and SP Road, Bengaluru. We interviewed 9 vendors and 20 customers during field visits.</p>
+  </div>
+</div></section>
+
+<section class="band plum"><div class="wrap">
+  <h2>Objectives</h2>
+  <ol class="steps" id="obj"></ol>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Sustainable Development Goals</h2>
+  <div class="grid2" style="gap:20px">
+    <div class="card"><h3 style="color:var(--mag)">SDG 8 · Decent work and economic growth</h3><p class="muted" style="margin:0">A common platform gives small vendors affordable visibility, and simple analytics help them decide on products, prices and offers.</p></div>
+    <div class="card"><h3 style="color:var(--mag)">SDG 11 · Sustainable cities and communities</h3><p class="muted" style="margin:0">Making neighbourhood businesses easy to find and trust strengthens local, connected communities.</p></div>
+  </div>
+</div></section>
+
+<section class="band card"><div class="wrap">
+  <h2>How we built it</h2>
+  <ol class="steps" id="method"></ol>
+  <h3 style="margin-top:32px">Technology</h3>
+  <p class="muted">This prototype: HTML, CSS and JavaScript, Leaflet with OpenStreetMap for maps, browser storage for data. Planned full version (from our report): Next.js, React, TypeScript, Tailwind CSS and Supabase, with Git and GitHub for teamwork.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Our team</h2>
+  <div class="cards" id="team"></div>
+  <p style="margin-top:24px"><b>Project guide:</b> Nethravathy V, Department of Computer Science &amp; Engineering, Bangalore Institute of Technology</p>
+</div></section>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/layout.js"></script>
+<script>
+{
+  const {esc} = LBP;
+  const objectives = ["Study advertising practices and digital readiness of local vendors.", "Build a portal where many local businesses can create profiles.", "Let vendors show products, prices, photos and offers.", "Verify business details, quality, prices and credentials.", "Help customers discover shops with search and a map.", "Show business history and verified information to build trust.", "Give vendors an analytics dashboard of views, clicks and enquiries.", "Test with real vendors and customers and improve from feedback."];
+  const method = ["Community study", "Requirement collection", "System design", "Vendor registration", "Business verification", "Business listing", "Customer discovery", "Analytics", "Testing and feedback"];
+  // Roles follow report table 4.3 (S1–S4). Swap them if your split is different.
+  const team = [["Asmita Majumadaar", "Requirement analysis, community survey and documentation"], ["Chandrakumar Sharma", "Frontend development and user interface design"], ["Aseem Shrivastava", "Backend integration, database and authentication"], ["Aditya Singh", "Vendor features, testing, integration and documentation"]];
+  document.getElementById("obj").innerHTML = objectives.map(o => `<li>${esc(o)}</li>`).join("");
+  document.getElementById("method").innerHTML = method.map(o => `<li>${esc(o)}</li>`).join("");
+  document.getElementById("team").innerHTML = team.map(([n, r], i) => `<div class="card"><div class="tile" style="background:${Object.values(CAT_COLOURS)[i]}">${i + 1}</div><h3 style="margin:0">${esc(n)}</h3><p class="muted" style="margin:0">${esc(r)}</p></div>`).join("");
+}
+</script>
+</body>
+</html>

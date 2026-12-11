@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verification – Namma Angadi</title>
+<meta name="claude:search" content="Admin verification queue for a local business portal: each shop has four checks (licence, location, shop visit, price comparison) and can be marked verified or rejected once checked.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="wrap band">
+  <h1>Verification queue</h1>
+  <p class="muted">Tick each check as the team completes it. A shop can only be marked Verified once all four checks are done.</p>
+  <div class="row" style="flex-wrap:wrap;margin:16px 0">
+    <label class="check" style="margin:0"><input type="radio" name="f" value="pending" checked> Pending</label>
+    <label class="check" style="margin:0"><input type="radio" name="f" value="all"> All shops</label>
+  </div>
+  <table class="stack">
+    <thead><tr><th>Shop</th><th>Licence</th><th>Checks</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="note">Prototype: there is no login yet, and changes are saved in this browser only.</p>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/layout.js"></script>
+<script>
+{
+  const {esc, badge} = LBP, rows = document.getElementById("rows");
+  const CHECKS = [["licence", "Licence"], ["location", "Location"], ["visit", "Shop visit"], ["prices", "Prices"]];
+  const filter = () => document.querySelector("input[name=f]:checked").value;
+  function render() {
+    const list = LBP.all().filter(b => filter() === "all" || b.status === "pending");
+    rows.innerHTML = list.map(b => {
+      const c = b.checks || {}, done = CHECKS.every(([k]) => c[k]);
+      return `<tr data-id="${esc(b.id)}">
+        <td><a href="business.html#${esc(b.id)}"><b>${esc(b.name)}</b></a><div class="meta">${esc(b.category)} · ${esc(b.locality)}</div></td>
+        <td>${esc(b.licence || "—")}</td>
+        <td>${CHECKS.map(([k, l]) => `<label class="check" style="min-height:32px;font-size:14px"><input type="checkbox" data-k="${k}" ${c[k] ? "checked" : ""}> ${l}</label>`).join("")}</td>
+        <td>${badge(b.status)}</td>
+        <td><button class="btn sm" data-a="verified" ${done ? "" : "disabled"}>Verify</button>
+            <button class="btn sm alt" data-a="rejected">Reject</button>
+            ${b.status !== "pending" ? '<button class="btn sm alt" data-a="pending">Reset</button>' : ""}</td>
+      </tr>`;
+    }).join("") || '<tr><td colspan="5" class="muted">Nothing waiting for verification.</td></tr>';
+  }
+  rows.addEventListener("change", e => {
+    const k = e.target.dataset.k; if (!k) return;
+    const b = LBP.get(e.target.closest("tr").dataset.id);
+    b.checks = {...b.checks, [k]: e.target.checked}; LBP.save(b); render();
+  });
+  rows.addEventListener("click", e => {
+    const a = e.target.dataset.a; if (!a) return;
+    const b = LBP.get(e.target.closest("tr").dataset.id);
+    b.status = a; b.verifiedOn = a === "verified" ? new Date().toLocaleDateString("en-CA") : "";
+    LBP.save(b); render(); LBP.toast(`${b.name}: ${a}`);
+  });
+  document.querySelectorAll("input[name=f]").forEach(r => r.addEventListener("change", render));
+  render();
+}
+</script>
+</body>
+</html>

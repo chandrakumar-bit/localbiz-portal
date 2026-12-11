@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>List your business – Namma Angadi</title>
+<meta name="claude:search" content="Vendor registration form for a local business portal: shop details, licence number, products and prices, an offer, and a map to pin the shop's location. Submitted shops wait for verification.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="wrap band two">
+  <form id="reg">
+    <h1>List your business</h1>
+    <p class="muted">Free for neighbourhood vendors. After you submit, our team checks your details before the Verified badge appears.</p>
+    <div class="grid2">
+      <div class="field"><label for="name">Business name</label><input id="name" required></div>
+      <div class="field"><label for="owner">Owner name</label><input id="owner" required></div>
+      <div class="field"><label for="category">Category</label><select id="category" required></select></div>
+      <div class="field"><label for="locality">Locality</label><select id="locality" required></select></div>
+      <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" inputmode="tel" required></div>
+      <div class="field"><label for="since">Running since (year)</label><input id="since" type="number" min="1900" max="2030" inputmode="numeric"></div>
+    </div>
+    <div class="field"><label for="address">Shop address</label><input id="address" required></div>
+    <div class="field"><label for="hours">Opening hours</label><input id="hours" placeholder="9:00 am – 9:00 pm"></div>
+    <div class="field"><label for="about">Describe your business</label><textarea id="about" required></textarea></div>
+    <div class="field"><label for="licence">Licence / registration no. (Udyam, FSSAI, GST or trade licence)</label><input id="licence"></div>
+    <div class="field"><label for="products">Products and prices, one per line as "name - price"</label><textarea id="products" placeholder="Toor dal (1 kg) - 165&#10;Rice (1 kg) - 68"></textarea></div>
+    <div class="field"><label for="offer">Current offer (optional)</label><input id="offer" placeholder="10% off for first-time customers"></div>
+    <button class="btn" type="submit">Submit for verification</button>
+  </form>
+  <aside>
+    <div class="card">
+      <h3>Pin your shop on the map</h3>
+      <p class="muted small">Tap the map where your shop is.</p>
+      <div class="map sm" id="map"></div>
+      <p class="small" id="pos">No location picked yet.</p>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>How verification works</h3>
+      <ol class="small" style="padding-left:18px;margin:0">
+        <li>You submit business details, products, prices and licence numbers.</li>
+        <li>Certificates are checked on official websites (Udyam, FSSAI).</li>
+        <li>Your shop location is confirmed.</li>
+        <li>Our team visits, checks sample products and records prices.</li>
+        <li>Prices are compared with nearby shops and market rates.</li>
+        <li>Approved shops are published with a Verified badge.</li>
+        <li>Details are reviewed periodically and on complaints.</li>
+      </ol>
+    </div>
+  </aside>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/layout.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id), {esc} = LBP;
+  $("category").innerHTML = CATEGORIES.map(c => `<option>${esc(c)}</option>`).join("");
+  $("locality").innerHTML = LOCALITIES.map(c => `<option>${esc(c)}</option>`).join("");
+  let pos = null, pin = null;
+  const map = LBP.map($("map"), [], {center: [12.957, 77.575], zoom: 14});
+  if (map) map.on("click", e => {
+    pos = e.latlng;
+    if (pin) pin.setLatLng(pos); else pin = L.marker(pos, {icon: L.divIcon({className: "", html: '<div class="pin" style="background:#c2185b"></div>', iconSize: [18, 18]})}).addTo(map);
+    $("pos").textContent = `Location: ${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}`;
+  });
+  $("reg").addEventListener("submit", e => {
+    e.preventDefault();
+    const products = $("products").value.split("\n").map(l => l.split(/\s+-\s+/)).filter(p => p[0].trim())
+      .map(([name, price]) => ({name: name.trim(), price: Number((price || "0").replace(/[^\d.]/g, "")) || 0}));
+    const b = {
+      id: "v" + Date.now().toString(36), name: $("name").value.trim(), owner: $("owner").value.trim(),
+      category: $("category").value, locality: $("locality").value, phone: $("phone").value.trim(),
+      since: Number($("since").value) || new Date().getFullYear(), address: $("address").value.trim(), hours: $("hours").value.trim(),
+      about: $("about").value.trim(), licence: $("licence").value.trim(), products,
+      offers: $("offer").value.trim() ? [{title: $("offer").value.trim(), until: ""}] : [],
+      lat: pos ? pos.lat : 12.957, lng: pos ? pos.lng : 77.575,
+      status: "pending", verifiedOn: "", checks: {licence: false, location: false, visit: false, prices: false}
+    };
+    LBP.save(b);
+    $("reg").innerHTML = `<h1>Thank you!</h1><p>${esc(b.name)} has been submitted and is waiting for verification.</p>
+      <p><a class="btn" href="business.html#${esc(b.id)}">See your profile</a> <a class="btn alt" href="admin.html">Go to verification</a></p>
+      <p class="note">Prototype: saved in this browser only.</p>`;
+    scrollTo(0, 0);
+  });
+}
+</script>
+</body>
+</html>

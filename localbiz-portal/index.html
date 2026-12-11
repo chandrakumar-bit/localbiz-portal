@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Namma Angadi – Local business portal</title>
+<meta name="claude:search" content="Home page of a student community project website that helps customers find verified local shops in Bengaluru markets and helps small vendors promote their business. Visitors search shops, browse categories, read how verification works and see the project's field-visit numbers. Magenta and marigold market-style design with an illustrated shop street.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<section class="hero">
+  <div class="wrap">
+    <div class="copy">
+      <h1>Find trusted local shops near you</h1>
+      <p class="lead">Discover verified grocery stores, food stalls, tailors, home bakers and artisans in VV Puram, Chickpete, Gandhi Bazaar and SP Road. See prices, offers and locations before you visit.</p>
+      <form id="search" role="search">
+        <input id="q" type="search" placeholder="Search a shop, product or area…" aria-label="Search shops">
+        <button class="btn gold" type="submit">Search</button>
+      </form>
+      <div class="chips" id="cats"></div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 560 330">
+        <rect x="0" y="300" width="560" height="30" fill="#4a1236"/>
+        <g id="stalls"></g>
+        <circle cx="500" cy="60" r="28" fill="#ffb300"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Verified shops in the neighbourhood</h2>
+    <p class="muted">Every listing marked Verified has had its licence, location, quality and prices checked by our team.</p>
+    <div class="cards" id="featured"></div>
+    <p class="note">Shops shown are sample listings for the prototype.</p>
+    <p style="margin-top:20px"><a class="btn" href="explore.html">Explore all shops on the map</a></p>
+  </div>
+</section>
+
+<section class="band plum">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <div class="grid2" style="gap:32px">
+      <div>
+        <h3 style="color:var(--mari)">For customers</h3>
+        <ol class="steps">
+          <li>Search by shop name, product, category or locality.</li>
+          <li>Compare prices, offers and verification details.</li>
+          <li>Find the shop on the map and send an enquiry.</li>
+        </ol>
+      </div>
+      <div>
+        <h3 style="color:var(--mari)">For vendors</h3>
+        <ol class="steps">
+          <li>Register your business for free and add products and prices.</li>
+          <li>Our team verifies your licence, location and prices.</li>
+          <li>Track views, product clicks and enquiries on your dashboard.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>What we learned on the street</h2>
+    <p class="muted">From our field visits to VV Puram, Chickpete, Gandhi Bazaar and SP Road.</p>
+    <div class="stats" style="margin-top:24px">
+      <div class="stat"><b>9</b><span>vendors interviewed</span></div>
+      <div class="stat"><b>20</b><span>customers surveyed</span></div>
+      <div class="stat"><b>4</b><span>market areas visited</span></div>
+      <div class="stat"><b>6</b><span>key problems identified</span></div>
+    </div>
+    <div class="cards" style="margin-top:32px">
+      <div class="card"><h3>Hard to be found</h3><p class="muted">Most small shops rely on word of mouth and handwritten boards, with no website of their own.</p></div>
+      <div class="card"><h3>Hard to trust</h3><p class="muted">Customers can't easily check licences, quality or fair prices of an unfamiliar shop.</p></div>
+      <div class="card"><h3>No market insight</h3><p class="muted">Vendors don't know which products draw interest or when customers are most active.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band card">
+  <div class="wrap grid2" style="align-items:center;gap:32px">
+    <div>
+      <h2>Own a shop? Get listed free.</h2>
+      <p class="muted">No website needed. Add your products, prices and festival offers in a few minutes, and see how many people view your shop.</p>
+      <a class="btn" href="register.html">List your business</a>
+    </div>
+    <div class="cards">
+      <div class="card"><b style="color:var(--mag)">SDG 8</b>Decent work and economic growth for neighbourhood vendors.</div>
+      <div class="card"><b style="color:var(--mag)">SDG 11</b>Sustainable, connected cities with easy access to local services.</div>
+    </div>
+  </div>
+</section>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/layout.js"></script>
+<script>
+{
+  const {esc, badge, tile} = LBP;
+  // illustrated shop street
+  const awn = ["#ffb300", "#ffffff", "#ff7043", "#ffd54f"];
+  const names = ["Grocery", "Tailor", "Bakery", "Crafts"];
+  document.getElementById("stalls").innerHTML = names.map((n, i) => {
+    const x = 10 + i * 137, w = 125;
+    const stripes = [0,1,2,3,4].map(s => `<rect x="${x + s * w / 5}" y="120" width="${w / 10}" height="34" fill="${awn[i]}"/>`).join("");
+    return `<rect x="${x}" y="90" width="${w}" height="210" fill="#4a1236" opacity=".9"/>
+      <rect x="${x + 8}" y="98" width="${w - 16}" height="22" rx="4" fill="#fff"/>
+      <text x="${x + w / 2}" y="114" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="15" fill="#4a1236">${n}</text>
+      <rect x="${x}" y="120" width="${w}" height="34" fill="#c2185b"/>${stripes}
+      <path d="M${x} 154 q${w / 10} 14 ${w / 5} 0 q${w / 10} 14 ${w / 5} 0 q${w / 10} 14 ${w / 5} 0 q${w / 10} 14 ${w / 5} 0 q${w / 10} 14 ${w / 5} 0" fill="${awn[i]}"/>
+      <rect x="${x + 14}" y="180" width="${w - 28}" height="70" rx="6" fill="#fff" opacity=".15"/>
+      ${[0,1,2].map(k => `<circle cx="${x + 34 + k * 28}" cy="236" r="11" fill="${awn[(i + k + 1) % 4]}"/>`).join("")}
+      <rect x="${x + 6}" y="256" width="${w - 12}" height="44" fill="#2a0f22"/>`;
+  }).join("");
+
+  document.getElementById("cats").innerHTML = CATEGORIES.slice(0, 6).map(c => `<button class="chip" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  document.getElementById("cats").addEventListener("click", e => {
+    const c = e.target.dataset.c; if (!c) return;
+    try { sessionStorage.setItem("lbp_filter", JSON.stringify({cat: c})); } catch {}
+    location.href = "explore.html";
+  });
+  document.getElementById("search").addEventListener("submit", e => {
+    e.preventDefault();
+    const q = document.getElementById("q").value.trim();
+    try { sessionStorage.setItem("lbp_filter", JSON.stringify({q})); } catch {}
+    location.href = "explore.html";
+  });
+
+  document.getElementById("featured").innerHTML = LBP.all().filter(b => b.status === "verified").slice(0, 6).map(b => `
+    <a class="card" href="business.html#${esc(b.id)}">
+      <div class="row">${tile(b)}<div><h3 style="margin:0">${esc(b.name)}</h3><div class="meta">${esc(b.category)} · ${esc(b.locality)}</div></div></div>
+      <p class="muted" style="margin:0">${esc(b.about)}</p>
+      <div>${badge(b.status)}</div>
+    </a>`).join("");
+}
+</script>
+</body>
+</html>

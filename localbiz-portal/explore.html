@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore shops – Namma Angadi</title>
+<meta name="claude:search" content="Shop finder page of a local business portal: a searchable, filterable list of neighbourhood shops beside an interactive map. Filter by category, locality and verified status, then open a shop's profile.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="wrap" style="padding-top:32px">
+  <h1>Explore local shops</h1>
+  <div class="filters">
+    <input id="q" type="search" placeholder="Search name, product or area…" aria-label="Search">
+    <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+    <select id="loc" aria-label="Locality"><option value="">All localities</option></select>
+    <label class="check" style="margin:0"><input id="ver" type="checkbox"> Verified only</label>
+  </div>
+  <p class="muted" id="count" aria-live="polite"></p>
+  <div class="explore">
+    <div class="list" id="list"></div>
+    <div class="map" id="map"></div>
+  </div>
+  <p class="note">Shops shown are sample listings for the prototype.</p>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/layout.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+  const {esc, badge, tile} = LBP;
+  const $ = id => document.getElementById(id);
+  $("cat").innerHTML += CATEGORIES.map(c => `<option>${esc(c)}</option>`).join("");
+  $("loc").innerHTML += LOCALITIES.map(c => `<option>${esc(c)}</option>`).join("");
+
+  // filter passed from the home page
+  try { const f = JSON.parse(sessionStorage.getItem("lbp_filter") || "{}"); if (f.q) $("q").value = f.q; if (f.cat) $("cat").value = f.cat; sessionStorage.removeItem("lbp_filter"); } catch {}
+
+  const all = LBP.all().filter(b => b.status !== "rejected");
+  const map = LBP.map($("map"), all);
+  let layer = map && L.layerGroup().addTo(map);
+
+  function render() {
+    const q = $("q").value.trim().toLowerCase(), cat = $("cat").value, loc = $("loc").value, ver = $("ver").checked;
+    const list = all.filter(b =>
+      (!cat || b.category === cat) && (!loc || b.locality === loc) && (!ver || b.status === "verified") &&
+      (!q || [b.name, b.category, b.locality, b.about, ...b.products.map(p => p.name)].join(" ").toLowerCase().includes(q)));
+    $("count").textContent = `${list.length} shop${list.length === 1 ? "" : "s"} found`;
+    $("list").innerHTML = list.map(b => `
+      <a class="card" href="business.html#${esc(b.id)}">
+        <div class="row">${tile(b)}<div style="flex:1"><h3 style="margin:0">${esc(b.name)}</h3><div class="meta">${esc(b.category)} · ${esc(b.locality)} · since ${esc(b.since)}</div></div>${badge(b.status)}</div>
+        <p class="muted" style="margin:0">${esc(b.about)}</p>
+        ${b.offers[0] ? `<div class="offer">${esc(b.offers[0].title)}</div>` : ""}
+      </a>`).join("") || '<p class="muted">No shops match. Try another search.</p>';
+    if (layer) {
+      layer.clearLayers();
+      list.forEach(b => {
+        const icon = L.divIcon({className: "", html: `<div class="pin" style="background:${CAT_COLOURS[b.category]}"></div>`, iconSize: [18, 18]});
+        L.marker([b.lat, b.lng], {icon}).bindPopup(`<b>${esc(b.name)}</b><br><a href="business.html#${esc(b.id)}">View profile</a>`).addTo(layer);
+      });
+    }
+    if (q) LBP.track("search", "_all", {q});
+  }
+  // the helper already added all pins once; clear them so only filtered pins show
+  if (map) map.eachLayer(l => { if (l instanceof L.Marker) map.removeLayer(l); });
+  ["q", "cat", "loc", "ver"].forEach(id => $(id).addEventListener(id === "q" ? "input" : "change", render));
+  render();
+}
+</script>
+</body>
+</html>
